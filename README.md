@@ -20,40 +20,56 @@ A semi-automated tool to fill Google DMCA takedown forms with CSV data. The tool
 ## Installation
 
 1. Clone or download this repository
-2. Install required dependencies:
+2. Create a virtual environment (recommended):
+   ```bash
+   python -m venv dmca_env
+   source dmca_env/bin/activate  # On Windows: dmca_env\Scripts\activate
+   ```
+3. Install required dependencies:
    ```bash
    pip install -r requirements.txt
    ```
 
 ## Usage
 
-### 1. Create Sample CSV File
+### 1. Chrome Profile Setup (Recommended)
 
-First, create a sample CSV file to understand the required format:
+For better authentication management, use your Chrome profile:
 
 ```bash
-python dmca_automation.py --create-sample
-```
+# Find available Chrome profiles
+python find_chrome_profiles.py
 
-This creates `sample_dmca_data.csv` with the required fields.
+# Use a specific profile
+python dmca_with_auth.py demo_dmca_data.csv --chrome-profile "Default"
+```
 
 ### 2. Prepare Your Data
 
-Edit the CSV file with your actual DMCA data. The CSV should contain the following columns:
+The CSV should contain the following columns:
 
 | Column | Description | Required |
 |--------|-------------|----------|
-| `copyright_holder` | Name of the copyright holder | Yes |
-| `contact_email` | Contact email address | Yes |
-| `infringing_url` | URL of the infringing content | Yes |
-| `description` | Description of the copyrighted material | Yes |
-| `original_work_url` | URL of the original work | Recommended |
-| `good_faith_statement` | Good faith belief statement | Recommended |
+| `first_name` | Your first name | Yes |
+| `last_name` | Your last name | Yes |
+| `company_name` | Company name (optional) | No |
+| `work_description` | Description of the copyrighted material | Yes |
+| `live_event_no` | Set to "true" for live events, leave empty otherwise | No |
+| `authorized_example_urls` | URL of the original work | Yes |
+| `infringing_urls` | URL of the infringing content | Yes |
+| `signature` | Your full name for signature | Yes |
 
 ### 3. Run the Automation
 
 ```bash
-python dmca_automation.py your_dmca_data.csv
+# Basic usage
+python dmca_with_auth.py your_dmca_data.csv
+
+# With Chrome profile
+python dmca_with_auth.py your_dmca_data.csv --chrome-profile "Default"
+
+# Headless mode (not recommended for review)
+python dmca_with_auth.py your_dmca_data.csv --headless
 ```
 
 ### 4. Manual Review Process
@@ -69,19 +85,19 @@ The tool will:
 ## Command Line Options
 
 ```bash
-python dmca_automation.py [CSV_FILE] [OPTIONS]
+python dmca_with_auth.py [CSV_FILE] [OPTIONS]
 
 Options:
   --headless         Run browser in headless mode (not recommended for review)
-  --create-sample    Create a sample CSV file and exit
+  --chrome-profile   Chrome profile name to use (e.g., "Profile 1", "Default")
   -h, --help         Show help message
 ```
 
 ## CSV Format Example
 
 ```csv
-copyright_holder,contact_email,infringing_url,description,original_work_url,good_faith_statement
-"Your Company Name","legal@yourcompany.com","https://example.com/infringing","Description of copyrighted material","https://yourcompany.com/original","I have a good faith belief that the use of the material is not authorized"
+first_name,last_name,company_name,work_description,live_event_no,authorized_example_urls,infringing_urls,signature
+"John","Smith","Your Company Name","Description of copyrighted material","true","https://yourcompany.com/original","https://example.com/infringing","John Smith"
 ```
 
 ## Important Legal Considerations
